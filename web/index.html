@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在浏览器中导入、编辑、排版和导出你的简历。">
+  <meta name="theme-color" content="#f7f8f5">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23255f4b'/%3E%3Cpath d='M10 6h8l4 4v16H10zm8 0v5h5m-10 5h6m-6 4h6' stroke='white' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
+  <title>简历工坊</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./paper.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" data-icon="logo"></span><span>简历<span class="brand-accent">工坊</span></span></div>
+    <div class="divider top-divider"></div>
+    <div class="document-controls">
+      <button class="document-button" type="button" data-action="library" aria-haspopup="dialog">
+        <span class="document-icon" data-icon="file"></span><span id="document-name">正在载入</span><span class="document-chevron" data-icon="chevron"></span>
+      </button>
+      <span id="save-state" class="save-state" role="status"></span>
+    </div>
+    <div class="top-actions">
+      <button class="button button-outline" type="button" data-action="ai-settings" aria-label="AI 设置" title="AI 设置"><span data-icon="spark"></span><span>AI 设置</span></button>
+      <button class="button button-outline" type="button" data-action="import"><span data-icon="upload"></span><span>导入简历</span></button>
+      <button class="button button-primary" type="button" data-action="export" aria-haspopup="dialog"><span data-icon="download"></span><span>导出简历</span></button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace" data-mobile="editor">
+    <aside class="sidebar" aria-label="简历模块">
+      <div class="sidebar-top">
+        <div class="sidebar-heading"><h2>简历结构</h2><span id="section-count" class="section-count"></span></div>
+        <nav id="outline" class="outline" aria-label="选择模块"></nav>
+        <button class="add-section" type="button" data-action="add-section"><span data-icon="plus"></span>添加模块</button>
+      </div>
+      <div class="sidebar-footer">
+        <span class="privacy-icon" data-icon="lock"></span>
+        <div><strong>本地工作区</strong><small>简历保存在当前浏览器</small></div>
+      </div>
+    </aside>
+
+    <section class="editor-pane" aria-label="简历编辑器">
+      <header class="pane-header editor-toolbar">
+        <div class="tabs" role="group" aria-label="编辑面板">
+          <button class="tab" type="button" data-tab="content"><span data-icon="edit"></span>内容编辑</button>
+          <button class="tab" type="button" data-tab="layout"><span data-icon="sliders"></span>排版设置</button>
+          <button class="tab optimize-tab" type="button" data-tab="optimize"><span data-icon="spark"></span>优化建议</button>
+        </div>
+        <button class="icon-button mobile-only" type="button" data-action="toggle-preview" title="查看预览" aria-label="查看预览"><span data-icon="eye"></span></button>
+      </header>
+      <div class="mobile-outline"><label for="mobile-section">模块</label><select id="mobile-section"></select><button class="icon-button" type="button" data-action="add-section" title="添加模块" aria-label="添加模块"><span data-icon="plus"></span></button></div>
+      <div class="editor-scroll"><div id="editor"></div></div>
+    </section>
+
+    <section class="preview-pane" aria-label="简历预览">
+      <header class="pane-header preview-toolbar">
+        <div class="preview-label">
+          <button class="icon-button mobile-only" type="button" data-action="toggle-preview" title="返回编辑" aria-label="返回编辑"><span data-icon="left"></span></button>
+          <span class="preview-symbol" data-icon="pages"></span><strong>实时预览</strong><span class="a4-label">A4</span>
+        </div>
+        <div class="preview-actions">
+          <button class="preview-edit-toggle" type="button" data-action="toggle-paper-edit" aria-pressed="false" title="在预览中直接修改文字"><span data-icon="edit"></span>直接编辑</button>
+          <div class="zoom-controls" aria-label="预览缩放">
+            <button class="icon-button" type="button" data-action="zoom-out" title="缩小" aria-label="缩小"><span data-icon="minus"></span></button>
+            <button class="zoom-level" id="zoom-level" type="button" data-action="zoom-fit" title="适应宽度" aria-label="适应宽度">适应</button>
+            <button class="icon-button" type="button" data-action="zoom-in" title="放大" aria-label="放大"><span data-icon="plus"></span></button>
+            <button class="icon-button fullscreen-button" type="button" data-action="toggle-preview" title="切换专注预览" aria-label="切换专注预览"><span data-icon="expand"></span></button>
+          </div>
+        </div>
+      </header>
+      <div class="preview-scroll" id="preview-scroll"><div id="pages" class="pages"></div></div>
+      <footer class="preview-footer">
+        <div class="preview-live"><span></span><span id="preview-edit-status">与编辑同步</span></div>
+        <div class="page-controls">
+          <button class="icon-button" type="button" data-action="prev-page" aria-label="上一页"><span data-icon="left"></span></button>
+          <span id="page-position" aria-live="polite">1 / 1</span>
+          <button class="icon-button" type="button" data-action="next-page" aria-label="下一页"><span data-icon="right"></span></button>
+        </div>
+        <span class="page-size">210 × 297 mm</span>
+      </footer>
+    </section>
+  </main>
+  <div id="paper-measure" aria-hidden="true"></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <input id="pdf-file" type="file" accept=".pdf,application/pdf,.json,application/json" hidden>
+  <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <input id="backup-file" type="file" accept=".json,application/json" hidden>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

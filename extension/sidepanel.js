@@ -1,5 +1,7 @@
 import * as pdfjsLib from './lib/pdf.mjs';
 import { parseResumeText } from './resume-parser.mjs';
+import { createCareerSyncPayload } from './career-sync.mjs';
+import { mergeSidecarItems, parseSidecarImport } from './workshop-import.mjs';
 
 'use strict';
 
@@ -377,13 +379,44 @@ async function toggleFavorite(itemId) {
   showStatus(item.favorite ? '已收藏这条资料。' : '已取消收藏。', 'success');
 }
 
+async function syncToCareerStudio() {
+  if (!items.length) {
+    showStatus('当前没有可同步的简历资料。请先导入或新增资料。', 'error');
+    return;
+  }
+  const button = $('syncCareerBtn');
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = '同步中…';
+  try {
+    const response = await fetch('http://127.0.0.1:8787/api/career/import/sidekick', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      body: JSON.stringify(createCareerSyncPayload(items, '1.3.0'))
+    });
+    let result = {};
+    try { result = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(result.detail || ('HTTP ' + response.status));
+    showStatus('同步完成：新增 ' + result.imported + ' 条，重复 ' + result.duplicates + ' 条，跳过 ' + result.skipped + ' 条。新增资料全部进入待审核，不会自动进入简历。', 'success');
+  } catch (error) {
+    const detail = String(error && error.message || error);
+    showStatus(detail.includes('Failed to fetch') || detail.includes('NetworkError')
+      ? '无法连接本机 OpportunityRadar。请先启动 http://127.0.0.1:8787，再重试同步。资料仍保留在 Sidekick。'
+      : '同步失败：' + detail + '。Sidekick 本地资料没有被删除或覆盖。', 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
 async function exportBackup() {
-  const data = { [KEY_ITEMS]: items, [KEY_LAST_USED]: lastUsed, exportedAt: new Date().toISOString(), version: '1.2.0' };
+  const data = { [KEY_ITEMS]: items, [KEY_LAST_USED]: lastUsed, exportedAt: new Date().toISOString(), version: '1.4.0' };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = '求职随身简历-V1.2.0-本地备份-' + new Date().toISOString().slice(0, 10) + '.json';
+  link.download = '求职随身简历-V1.4.0-本地备份-' + new Date().toISOString().slice(0, 10) + '.json';
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -398,22 +431,23 @@ function closeImportDialog() {
 
 async function confirmImport() {
   if (!pendingImport) return;
-  const byId = new Map(items.map((item) => [String(item.id), item]));
-  pendingImport.items.forEach((raw, index) => {
-    if (!raw || typeof raw !== 'object') return;
-    const id = toText(raw.id || ('imported-' + Date.now() + '-' + index));
-    byId.set(id, { ...raw, id });
-  });
-  items = Array.from(byId.values());
-  if (pendingImport.lastUsed && typeof pendingImport.lastUsed === 'object') {
-    lastUsed = { ...lastUsed, ...pendingImport.lastUsed };
+  const incoming = pendingImport;
+  const merged = mergeSidecarItems(items, incoming);
+  items = merged.items;
+  if (incoming.lastUsed && typeof incoming.lastUsed === 'object') {
+    lastUsed = { ...lastUsed, ...incoming.lastUsed };
   }
-  const count = pendingImport.items.length;
   selectedMap.clear();
   await saveState();
   closeImportDialog();
+  activeGroup = 'all';
+  $('searchInput').value = '';
   renderAll();
-  showStatus('已导入 ' + count + ' 条资料；其他本地资料已保留。', 'success');
+  if (incoming.sourceType === 'workshop') {
+    showStatus('简历工坊导入完成：新增 ' + merged.added + ' 项，更新 ' + merged.updated + ' 项，清理旧条目 ' + merged.removed + ' 项。其他简历和本地资料已保留。', 'success');
+  } else {
+    showStatus('已导入 ' + (merged.added + merged.updated) + ' 条资料；其他本地资料已保留。', 'success');
+  }
 }
 
 async function handleImportFile(event) {
@@ -421,17 +455,22 @@ async function handleImportFile(event) {
   event.target.value = '';
   if (!file) return;
   try {
+    if (file.size > 15 * 1024 * 1024) throw new Error('文件超过 15 MB');
     const data = JSON.parse(await file.text());
-    const incoming = Array.isArray(data) ? data : data[KEY_ITEMS];
-    if (!Array.isArray(incoming)) throw new Error('没有找到简历资料列表');
-    pendingImport = {
-      items: incoming,
-      lastUsed: !Array.isArray(data) && data[KEY_LAST_USED] && typeof data[KEY_LAST_USED] === 'object' ? data[KEY_LAST_USED] : {}
-    };
-    $('importSummary').textContent = '检测到 ' + incoming.length + ' 条资料。导入将更新相同 ID 的资料，并保留其他本地资料。';
+    pendingImport = parseSidecarImport(data);
+    const incoming = pendingImport.items;
+    if (!Array.isArray(incoming) || !incoming.length) throw new Error('没有可导入的简历资料');
+    if (pendingImport.sourceType === 'workshop') {
+      const names = [...new Set(incoming.map((item) => item.source?.resumeTitle).filter(Boolean))];
+      $('importSummary').textContent = '检测到 ' + (pendingImport.workshopResumeIds.length || 1)
+        + ' 份简历工坊简历' + (names.length ? '：' + names.join('、') : '')
+        + '，可转换为 ' + incoming.length + ' 条可搜索、可复制的资料卡。再次导入同一简历会更新旧内容。';
+    } else {
+      $('importSummary').textContent = '检测到 ' + incoming.length + ' 条浏览器侧边栏资料。导入将更新相同 ID 的资料，并保留其他本地资料。';
+    }
     $('importDialog').showModal();
-  } catch (_) {
-    showStatus('导入失败：文件格式不正确，或其中没有求职随身简历资料。', 'error');
+  } catch (error) {
+    showStatus('导入失败：' + (error?.message || '文件格式不正确') + '。支持侧边栏备份或简历工坊导出的 JSON。', 'error');
   }
 }
 
@@ -467,16 +506,32 @@ function fillIntoPage(payload) {
   const aliases = {
     '姓名': ['姓名', '名字', 'name', 'fullname', '真实姓名'],
     '手机': ['手机号', '手机', '电话', 'mobile', 'phone', '联系电话'],
+    '手机号': ['手机号', '手机', '手机号码', '联系电话', 'mobile', 'phone'],
     '邮箱': ['邮箱', 'email', 'mail', '电子邮件'],
+    '求职岗位': ['求职岗位', '职位', '岗位', '意向职位', '期望职位', 'position', 'jobtitle'],
+    '所在城市': ['所在城市', '当前城市', '城市', 'location', 'city'],
+    '工作年限': ['工作年限', '工作经验', '经验年限', 'years of experience'],
+    '最高学历': ['最高学历', '学历', 'education', 'degree'],
+    '求职状态': ['求职状态', '当前状态', '在职状态', 'status'],
+    '到岗时间': ['到岗时间', '到岗周期', '入职时间', 'availability'],
+    '意向城市': ['意向城市', '期望城市', '工作地点', '目标城市', 'target location'],
+    '期望薪资': ['期望薪资', '薪资期望', '薪资要求', 'salary'],
+    '个人主页': ['个人主页', '个人网站', '主页', 'website', 'homepage'],
+    '作品集': ['作品集', '作品集链接', 'portfolio'],
     '公司名称': ['公司名称', '公司', '企业', '工作单位', '所属公司', 'company', 'employer'],
     '职位': ['职位', '岗位', '职务', 'position', 'jobtitle', '职位名称'],
     '部门': ['部门', 'department', '团队'],
     '工作地点': ['工作地点', '工作城市', '城市', '地点', 'location', 'city'],
+    '任职时间': ['任职时间', '工作时间', '任职日期', '起止时间', 'employment dates'],
+    '项目时间': ['项目时间', '项目周期', '项目日期', 'project dates'],
     '开始时间': ['开始时间', '入职时间', '开始日期', 'startdate', 'fromdate'],
     '结束时间': ['结束时间', '离职时间', '结束日期', 'enddate', 'todate'],
     '项目名称': ['项目名称', '项目名', 'projectname'],
+    '项目角色': ['项目角色', '项目职责', '项目责任', '角色', 'responsibility'],
+    '项目内容': ['项目内容', '项目描述', '项目介绍', '项目背景', 'projectdescription', 'projectintro'],
     '项目描述': ['项目描述', '项目介绍', '项目背景', 'projectdescription', 'projectintro'],
     '项目职责': ['项目职责', '负责内容', '项目责任', 'responsibility'],
+    '工作内容': ['工作内容', '工作职责', '岗位职责', '职责描述', 'responsibility', 'duties'],
     '个人职责': ['个人职责', '工作职责', '工作内容', 'responsibility', 'duties'],
     '项目成果': ['项目成果', '成果', '业绩', 'achievement', 'results'],
     '技术栈': ['技术栈', '技术', '技能', 'technology', 'techstack', 'skills']
@@ -754,6 +809,7 @@ function setupEvents() {
     });
   });
   $('addBtn').addEventListener('click', () => openEditor(null));
+  $('syncCareerBtn').addEventListener('click', syncToCareerStudio);
   $('exportBtn').addEventListener('click', exportBackup);
   $('importFile').addEventListener('change', handleImportFile);
   $('pdfBtn').addEventListener('click', () => $('pdfFile').click());

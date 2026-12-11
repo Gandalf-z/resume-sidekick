@@ -1,0 +1,220 @@
+@font-face {
+  font-family: "Resume Sans SC";
+  src: url("./fonts/resume-sans-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Resume Sans SC";
+  src: url("./fonts/resume-sans-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Resume Serif SC";
+  src: url("./fonts/resume-serif-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Resume Serif SC";
+  src: url("./fonts/resume-serif-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+#paper-measure {
+  position: fixed;
+  top: 0;
+  left: -5000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.paper {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: var(--paper-margin);
+  background: #fff;
+  color: #202625;
+  font: var(--paper-font-size)/var(--paper-leading) Arial, "Resume Sans SC", "STHeiti", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.paper[data-font="serif"] {
+  font-family: Georgia, "Resume Serif SC", "Resume Sans SC", "STHeiti", SimSun, "Noto Serif CJK SC", serif;
+}
+.paper-content { display: flow-root; }
+.paper h1, .paper h2, .paper h3, .paper p { margin: 0; }
+.paper-header {
+  display: flex;
+  gap: 1.1em;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.45em;
+  border-top: 2.5px solid var(--paper-accent);
+  padding-top: 1.32em;
+}
+.paper-heading { min-width: 0; flex: 1; }
+.paper-header h1 {
+  color: #202a26;
+  line-height: 1.18;
+  font-size: 2.7em;
+  font-weight: 750;
+  letter-spacing: .045em;
+}
+.paper[data-template="editorial"] .paper-header h1 {
+  font-family: Georgia, "Resume Serif SC", "Resume Sans SC", "STHeiti", SimSun, "Noto Serif CJK SC", serif;
+}
+.paper .paper-role {
+  margin-top: .42em;
+  font-size: 1.12em;
+  font-weight: 650;
+  color: var(--paper-accent);
+}
+.paper-contact { margin-top: .58em; display: flex; flex-wrap: wrap; font-size: .93em; color: #4d5655; }
+.paper-contact > span { max-width: 100%; }
+.paper-contact > span + span::before { content: " / "; color: #79837e; padding: 0 .59em; }
+.paper-contact a, .paper-details a { color: inherit; text-decoration: none; }
+.paper .paper-details { margin-top: .24em; font-size: .92em; color: #4d5655; }
+.paper-photo { width: 4.5em; height: 5.5em; object-fit: cover; border-radius: 2px; flex: none; }
+.paper .paper-section {
+  border-bottom: 1px solid color-mix(in srgb, var(--paper-accent) 37%, white);
+  padding-bottom: .27em;
+  margin: var(--section-space, 1.02em) 0 .43em;
+  font-size: 1.31em;
+  line-height: 1.35;
+  letter-spacing: .025em;
+  color: var(--paper-accent);
+  font-weight: 750;
+}
+.paper .paper-piece:first-child .paper-section { margin-top: 0; }
+.paper-piece:has(> .paper-section[data-gap]) { display: flow-root; }
+.paper-header:has(+ .paper-piece > .paper-section[data-gap]) { margin-bottom: 0; }
+.paper-record { margin: .7em 0 .14em; }
+.paper-section + .paper-record, .paper-piece:first-child .paper-record { margin-top: 0; }
+.paper-record-top { display: flex; justify-content: space-between; align-items: baseline; gap: .75em; }
+.paper-record-top h3 { font-size: 1.06em; font-weight: 750; min-width: 0; }
+.paper-period { flex-shrink: 0; max-width: 45%; text-align: right; color: #53605b; font-size: .96em; font-variant-numeric: tabular-nums; }
+.paper .paper-subtitle { color: #4c5553; font-size: .96em; line-height: 1.45; }
+.paper-work-record { margin: var(--company-gap, .82em) 0 .2em; }
+.paper-work-record .paper-record-top {
+  align-items: center;
+  gap: .8em;
+  padding: .4em .62em .4em .78em;
+  border-left: .28em solid var(--paper-accent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper-accent) 7%, white);
+}
+.paper-work-record .paper-record-top h3 {
+  color: #263a32;
+  font-size: 1.14em;
+  line-height: 1.28;
+  font-weight: 780;
+  letter-spacing: .015em;
+}
+.paper-work-record .paper-period {
+  padding: .16em .44em;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper-accent) 10%, white);
+  color: color-mix(in srgb, var(--paper-accent) 78%, #34403a);
+  font-size: .84em;
+}
+.paper-work-record .paper-subtitle {
+  margin: .28em 0 .5em .95em;
+  padding-left: .65em;
+  border-left: 1px solid color-mix(in srgb, var(--paper-accent) 28%, white);
+  color: #5a6560;
+  font-size: .91em;
+  font-weight: 600;
+  line-height: 1.42;
+}
+.paper-work-record[data-heading="center"] .paper-record-top {
+  display: block;
+  padding-inline: .78em;
+  border-inline-start: 0;
+  text-align: center;
+}
+.paper-work-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75em;
+  margin: .28em 0 .5em;
+}
+.paper-work-meta .paper-subtitle { margin-block: 0; min-width: 0; }
+.paper-work-meta .paper-period { margin-inline-start: auto; }
+.paper .paper-subproject { margin: .4em 0 .12em; }
+.paper .legacy-subproject { font-weight: 640; }
+.paper-piece:first-child .paper-subproject { margin-top: 0; }
+.paper .paper-paragraph { margin: .18em 0; white-space: pre-wrap; }
+.paper .paper-blank[data-blank-height]:not(:focus) {
+  height: var(--blank-height);
+  line-height: 0;
+  margin: 0;
+}
+.paper .paper-bullet { --marker-width: 1.05em; padding-inline-start: var(--marker-width); }
+.paper .paper-bullet.numbered { --marker-width: 1.75em; }
+.paper-bullet[data-marker]::before {
+  content: attr(data-marker);
+  display: inline-block;
+  width: var(--marker-width);
+  margin-inline-start: calc(-1 * var(--marker-width));
+  color: var(--paper-accent);
+}
+.paper-folio { position: absolute; bottom: 4mm; left: 0; width: 100%; text-align: center; color: #59655d; font-size: .82em; }
+.paper[data-template="modern"] .paper-header {
+  border-top-width: 0;
+  border-left: 4px solid var(--paper-accent);
+  padding: .75em 0 .63em 1.05em;
+}
+.paper[data-template="modern"] .paper-section {
+  background: color-mix(in srgb, var(--paper-accent) 9%, white);
+  border: 0;
+  padding: .25em .43em;
+}
+.paper[data-template="minimal"] .paper-header {
+  border-top: 0;
+  padding-top: .2em;
+  text-align: center;
+  border-bottom: 1px solid #b7bfba;
+  padding-bottom: 1.13em;
+}
+.paper[data-template="minimal"] .paper-contact { justify-content: center; }
+.paper[data-template="minimal"] .paper-section { color: #242927; border-bottom-color: #c0c5c3; }
+.paper[data-template] :is(.paper-section, .paper-header)[data-divider="solid"] { border-bottom: 1px solid var(--paper-accent); }
+.paper[data-template] :is(.paper-section, .paper-header)[data-divider="dashed"] { border-bottom: 1px dashed var(--paper-accent); }
+.paper[data-template] :is(.paper-section, .paper-header)[data-divider="none"] { border-bottom: 0; }
+.paper .paper-header:is([data-divider="solid"], [data-divider="dashed"]) { padding-bottom: .65em; }
+
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { height: auto!important; overflow: visible!important; background: #fff!important; }
+  /* beforeprint still measures the off-screen A4 sheet when print media is active. */
+  .topbar, .sidebar, .editor-pane, .pane-header, .preview-footer, dialog, .toast { display: none!important; }
+  .workspace, .preview-pane, .preview-scroll, .pages, .paper-slot {
+    display: block!important;
+    position: static!important;
+    width: auto!important;
+    height: auto!important;
+    min-height: 0!important;
+    overflow: visible!important;
+    margin: 0!important;
+    padding: 0!important;
+    border: 0!important;
+    background: transparent!important;
+  }
+  .paper-slot { break-after: page; }
+  .paper-slot:last-child { break-after: auto; }
+  .paper-slot .paper {
+    width: 209.95mm;
+    height: 296.8mm;
+    transform: none!important;
+    box-shadow: none!important;
+    border: 0!important;
+    margin: 0!important;
+    break-inside: avoid;
+  }
+}
