@@ -12,7 +12,7 @@
       <div class="brand">
         <div class="brand-mark">简</div>
         <div class="brand-copy">
-          <h1>求职随身简历 <span class="version">V1.3.0</span></h1>
+          <h1>求职随身简历 <span class="version">V1.4.0</span></h1>
           <p>一页查找 · 点一下复制 · 多项一起复制</p>
         </div>
       </div>
@@ -20,7 +20,7 @@
         <button id="pdfBtn" class="btn btn-primary" type="button">导入 PDF</button>
         <button id="syncCareerBtn" class="btn btn-quiet" type="button" title="将资料同步到 127.0.0.1:8787 的职业事实库">同步</button>
         <button id="exportBtn" class="btn btn-quiet" type="button" title="导出本地备份">备份</button>
-        <label class="btn btn-quiet file-button" for="importFile">导入</label>
+        <label class="btn btn-quiet file-button" for="importFile" title="支持侧边栏备份和简历工坊导出的 JSON">导入 JSON</label>
         <input id="importFile" type="file" accept=".json,application/json" hidden>
         <input id="pdfFile" type="file" accept=".pdf,application/pdf" hidden>
       </div>
@@ -58,7 +58,7 @@
 
     <section class="quick-hint">
       <span class="hint-icon">↗</span>
-      <span>单击「复制」就能复制该字段；也可以将本机资料同步到 OpportunityRadar，新增内容只进入待审核事实库。</span>
+      <span>简历工坊导出的 JSON 可直接导入并转换为资料卡；PDF 也可解析。单击复制，或将资料填入招聘网页。</span>
     </section>
 
     <main id="cardsContainer" class="cards-container">
@@ -97,11 +97,11 @@
 
   <dialog id="importDialog" class="dialog dialog-small">
     <div class="dialog-heading">
-      <div><p class="eyebrow">恢复资料</p><h2>确认导入备份</h2></div>
+      <div><p class="eyebrow">本机导入 · 不上传</p><h2>确认导入简历资料</h2></div>
       <button id="closeImportBtn" class="icon-button" type="button" aria-label="关闭">×</button>
     </div>
     <p id="importSummary" class="dialog-description"></p>
-    <p class="dialog-description muted">同 ID 的资料会以备份内容更新；其他本地资料会保留。建议先导出一份当前备份。</p>
+    <p class="dialog-description muted">支持侧边栏备份和简历工坊导出的 JSON。同一份简历再次导入会更新旧条目并清理已删除内容；其他简历和本地资料会保留。建议先导出一份当前备份。</p>
     <div class="dialog-actions"><button id="cancelImportBtn" class="btn btn-quiet" type="button">取消</button><button id="confirmImportBtn" class="btn btn-primary" type="button">导入资料</button></div>
   </dialog>
 

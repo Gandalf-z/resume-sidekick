@@ -17,3 +17,4 @@ dist/
 *resume-data*.json
 *resume-backup*.json
 chrome-storage/
+/output/
